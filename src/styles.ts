@@ -1,6 +1,6 @@
 // CSS styles as template literal - scoped to shadow DOM
 
-import type { WidgetConfig } from "./widget";
+import type { WidgetConfig, ThemeColors } from "./widget";
 
 interface ResolvedColors {
   bgPrimary: string;
@@ -26,6 +26,72 @@ interface ResolvedColors {
   scrollTrack: string;
   panelBg: string;
   headerBg: string;
+}
+
+const DEFAULT_LIGHT: ResolvedColors = {
+  bgPrimary: "#ffffff",
+  bgSecondary: "#f8f9fa",
+  bgTertiary: "#e9ecef",
+  bgInput: "#ffffff",
+  bgMessages: "#f0f2f5",
+  textPrimary: "#1a1a2e",
+  textSecondary: "#495057",
+  textMuted: "#868e96",
+  userBubble: "#4361ee",
+  aiBubble: "#ffffff",
+  border: "#e5e7eb",
+  shadow: "rgba(0,0,0,0.18)",
+  accent: "#4361ee",
+  accentHover: "#3a56d4",
+  danger: "#e03131",
+  dangerHover: "#f03e3e",
+  typingDot: "#868e96",
+  menuBg: "#ffffff",
+  menuHover: "#f1f3f5",
+  scrollThumb: "#ced4da",
+  scrollTrack: "#f1f3f5",
+  panelBg: "linear-gradient(180deg, #ffffff 0%, #f0f2f5 100%)",
+  headerBg: "linear-gradient(135deg, #4361ee 0%, #3a56d4 100%)",
+};
+
+const DEFAULT_DARK: ResolvedColors = {
+  bgPrimary: "#1a1a2e",
+  bgSecondary: "#16213e",
+  bgTertiary: "#0f3460",
+  bgInput: "#1a1a2e",
+  bgMessages: "#12122a",
+  textPrimary: "#eaeaea",
+  textSecondary: "#a0a0b0",
+  textMuted: "#6c6c7e",
+  userBubble: "#7c3aed",
+  aiBubble: "#2a2a3e",
+  border: "#2a2a3e",
+  shadow: "rgba(0,0,0,0.5)",
+  accent: "#7c3aed",
+  accentHover: "#6d28d9",
+  danger: "#e94560",
+  dangerHover: "#ff6b81",
+  typingDot: "#a0a0b0",
+  menuBg: "#16213e",
+  menuHover: "#1a1a2e",
+  scrollThumb: "#3a3a4e",
+  scrollTrack: "#1a1a2e",
+  panelBg: "linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
+  headerBg: "linear-gradient(135deg, #7c3aed 0%, #0f3460 100%)",
+};
+
+function mergeColors(
+  defaults: ResolvedColors,
+  override?: ThemeColors,
+): ResolvedColors {
+  if (!override) return { ...defaults };
+  const merged = { ...defaults };
+  for (const key of Object.keys(defaults) as (keyof ResolvedColors)[]) {
+    if (override[key] !== undefined) {
+      (merged as Record<string, string>)[key] = override[key] as string;
+    }
+  }
+  return merged;
 }
 
 function getColors(
@@ -105,7 +171,19 @@ export function getStyles(
   theme: "light" | "dark",
   config: Required<WidgetConfig>,
 ): string {
-  const colors = getColors(theme, config.accentColor);
+  // Legacy accentColor support: if set, merge into theme colors
+  const legacyOverride: ThemeColors | undefined = config.accentColor
+    ? { accent: config.accentColor }
+    : undefined;
+
+  const baseDefaults = theme === "dark" ? DEFAULT_DARK : DEFAULT_LIGHT;
+  const themeOverride = theme === "dark" ? config.darkTheme : config.lightTheme;
+
+  // Merge: defaults <- legacy accent <- full theme override
+  const colors = mergeColors(
+    mergeColors(baseDefaults, legacyOverride),
+    themeOverride,
+  );
   const isLeft = config.position === "bottom-left";
   const panelW = config.panelWidth;
   const panelH = config.panelHeight;

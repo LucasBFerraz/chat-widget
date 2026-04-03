@@ -1,6 +1,6 @@
 // Entry point - reads script tag attributes, initializes widget
 
-import { ChatWidget, type WidgetConfig } from "./widget";
+import { ChatWidget, type WidgetConfig, type ThemeColors } from "./widget";
 
 declare global {
   interface Window {
@@ -86,6 +86,24 @@ function getConfig(): WidgetConfig | null {
 
       const showClear = script.getAttribute("data-show-clear");
       if (showClear !== null) config.showClearButton = showClear === "true";
+
+      // Full theme objects via JSON data attributes
+      const lightThemeStr = script.getAttribute("data-light-theme");
+      if (lightThemeStr) {
+        try {
+          config.lightTheme = JSON.parse(lightThemeStr) as ThemeColors;
+        } catch {
+          /* ignore */
+        }
+      }
+      const darkThemeStr = script.getAttribute("data-dark-theme");
+      if (darkThemeStr) {
+        try {
+          config.darkTheme = JSON.parse(darkThemeStr) as ThemeColors;
+        } catch {
+          /* ignore */
+        }
+      }
 
       return config;
     }

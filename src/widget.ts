@@ -14,6 +14,32 @@ import {
   type WidgetSettings,
 } from "./storage";
 
+export interface ThemeColors {
+  bgPrimary?: string;
+  bgSecondary?: string;
+  bgTertiary?: string;
+  bgInput?: string;
+  bgMessages?: string;
+  textPrimary?: string;
+  textSecondary?: string;
+  textMuted?: string;
+  userBubble?: string;
+  aiBubble?: string;
+  border?: string;
+  shadow?: string;
+  accent?: string;
+  accentHover?: string;
+  danger?: string;
+  dangerHover?: string;
+  typingDot?: string;
+  menuBg?: string;
+  menuHover?: string;
+  scrollThumb?: string;
+  scrollTrack?: string;
+  panelBg?: string;
+  headerBg?: string;
+}
+
 export interface WidgetConfig {
   // Required
   baseUrl: string;
@@ -32,8 +58,12 @@ export interface WidgetConfig {
   panelWidth?: number;
   panelHeight?: number;
 
-  // Colors
+  // Colors (legacy single accent override)
   accentColor?: string;
+
+  // Full theme customization
+  lightTheme?: ThemeColors;
+  darkTheme?: ThemeColors;
 
   // API
   apiTimeoutMs?: number;

@@ -118,6 +118,80 @@ npm run build
 | ------------- | ------------------- | -------- | ---------------------------------------- | ------------------------- |
 | `accentColor` | `data-accent-color` | `string` | `"#4361ee"` (light) / `"#7c3aed"` (dark) | Cor de destaque do widget |
 
+#### Temas Completos
+
+Para controle total das cores, use os objetos `lightTheme` e `darkTheme` via `window.ChatWidgetConfig`, ou passe JSON nos atributos `data-light-theme` e `data-dark-theme`.
+
+**Cada objeto de tema suporta 23 tokens:**
+
+| Token           | Descrição                                       |
+| --------------- | ----------------------------------------------- |
+| `bgPrimary`     | Fundo principal do painel                       |
+| `bgSecondary`   | Fundo do header e input area                    |
+| `bgTertiary`    | Fundo de elementos terciários (hover, toggles)  |
+| `bgInput`       | Fundo do campo de input                         |
+| `bgMessages`    | Fundo da área de mensagens                      |
+| `textPrimary`   | Cor do texto principal                          |
+| `textSecondary` | Cor do texto secundário                         |
+| `textMuted`     | Cor do texto desativado/subtítulo               |
+| `userBubble`    | Fundo da bolha do usuário                       |
+| `aiBubble`      | Fundo da bolha da IA                            |
+| `border`        | Cor das bordas e divisores                      |
+| `shadow`        | Cor das sombras                                 |
+| `accent`        | Cor de destaque (botões, links, toggles ativos) |
+| `accentHover`   | Cor de destaque no hover                        |
+| `danger`        | Cor de elementos de perigo (botão close)        |
+| `dangerHover`   | Cor de perigo no hover                          |
+| `typingDot`     | Cor dos pontos do typing indicator              |
+| `menuBg`        | Fundo do dropdown menu                          |
+| `menuHover`     | Fundo do menu item no hover                     |
+| `scrollThumb`   | Cor do thumb da scrollbar                       |
+| `scrollTrack`   | Cor do track da scrollbar                       |
+| `panelBg`       | Background do painel (suporta gradientes CSS)   |
+| `headerBg`      | Background do header (suporta gradientes CSS)   |
+
+**Exemplo com tema completo via JS:**
+
+```html
+<script>
+  window.ChatWidgetConfig = {
+    baseUrl: "https://seu-servidor.com",
+    lightTheme: {
+      bgPrimary: "#fefefe",
+      bgSecondary: "#f0f0f0",
+      accent: "#ff6b35",
+      accentHover: "#e55a2b",
+      userBubble: "#ff6b35",
+      headerBg: "linear-gradient(135deg, #ff6b35 0%, #f7c948 100%)",
+      panelBg: "linear-gradient(180deg, #fefefe 0%, #f0f0f0 100%)",
+    },
+    darkTheme: {
+      bgPrimary: "#0d1117",
+      bgSecondary: "#161b22",
+      accent: "#58a6ff",
+      accentHover: "#79b8ff",
+      userBubble: "#58a6ff",
+      headerBg: "linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%)",
+      panelBg: "linear-gradient(180deg, #0d1117 0%, #161b22 100%)",
+    },
+  };
+</script>
+<script src="chat-widget.js"></script>
+```
+
+**Exemplo via data attributes (JSON):**
+
+```html
+<script
+  src="chat-widget.js"
+  data-base-url="https://seu-servidor.com"
+  data-light-theme='{"accent":"#ff6b35","userBubble":"#ff6b35","headerBg":"linear-gradient(135deg, #ff6b35, #f7c948)"}'
+  data-dark-theme='{"bgPrimary":"#0d1117","accent":"#58a6ff","userBubble":"#58a6ff"}'
+></script>
+```
+
+> Apenas os tokens que você especificar são sobrescritos. Os demais usam os valores padrão do tema.
+
 #### API
 
 | Parâmetro               | data-attribute            | Tipo     | Default                     | Descrição                            |
