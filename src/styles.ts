@@ -173,7 +173,13 @@ export function getStyles(
 ): string {
   // Legacy accentColor support: if set, merge into theme colors
   const legacyOverride: ThemeColors | undefined = config.accentColor
-    ? { accent: config.accentColor }
+    ? {
+        accent: config.accentColor,
+        headerBg:
+          theme === "dark"
+            ? `linear-gradient(135deg, ${config.accentColor} 0%, #0f3460 100%)`
+            : `linear-gradient(135deg, ${config.accentColor} 0%, ${shadeColor(config.accentColor, -20)} 100%)`,
+      }
     : undefined;
 
   const baseDefaults = theme === "dark" ? DEFAULT_DARK : DEFAULT_LIGHT;
