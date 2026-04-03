@@ -78,7 +78,7 @@ export async function sendChatMessageStreaming(
   signal?: AbortSignal,
 ): Promise<void> {
   const baseUrl = normalizeBaseUrl(config.baseUrl);
-  const url = `${baseUrl}/webhook-test/chat-streaming`;
+  const url = `${baseUrl}/webhook/chat-streaming`;
 
   const timeoutController = new AbortController();
   const timeoutId = setTimeout(

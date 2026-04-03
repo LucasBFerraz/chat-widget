@@ -62,10 +62,10 @@ npm run build
 
 O widget faz requests para:
 
-| Modo      | Endpoint                                | Método |
-| --------- | --------------------------------------- | ------ |
-| Normal    | `{baseUrl}/webhook/chat`                | `POST` |
-| Streaming | `{baseUrl}/webhook-test/chat-streaming` | `POST` |
+| Modo      | Endpoint                           | Método |
+| --------- | ---------------------------------- | ------ |
+| Normal    | `{baseUrl}/webhook/chat`           | `POST` |
+| Streaming | `{baseUrl}/webhook/chat-streaming` | `POST` |
 
 **Request body:**
 
