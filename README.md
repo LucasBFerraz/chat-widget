@@ -1,0 +1,183 @@
+# Chat Widget
+
+Um chat widget embeddável, pronto para produção, com suporte a streaming, temas e persistência local.
+
+## Features
+
+- **Fácil integração**: Importe com uma única tag `<script>`
+- **Streaming SSE**: Alterne entre modo normal e streaming em tempo real
+- **Temas**: Light e Dark, salvos no localStorage
+- **Shadow DOM**: CSS isolado, sem conflitos com a página host
+- **Persistência**: Conversas salvas localmente e no servidor via `sessionId`
+- **Responsivo**: Funciona em desktop e mobile
+- **Zero dependências**: Vanilla TypeScript, bundle único de ~27KB
+
+## Quick Start
+
+### 1. Build
+
+```bash
+# Copie o .env e configure
+cp .env.example .env
+
+# Instale e build
+npm install
+npm run build
+```
+
+### 2. Importe no seu frontend
+
+**Opção A — Atributos na tag:**
+
+```html
+<script
+  src="chat-widget.js"
+  data-base-url="https://seu-servidor.com"
+  data-auth="seu-token"
+></script>
+```
+
+**Opção B — Objeto de configuração:**
+
+```html
+<script>
+  window.ChatWidgetConfig = {
+    baseUrl: "https://seu-servidor.com",
+    auth: "seu-token", // opcional
+  };
+</script>
+<script src="chat-widget.js"></script>
+```
+
+> O widget auto-inicializa quando o DOM está pronto. Sem configuração, exibe um warning no console.
+
+## Configuração
+
+| Parâmetro | Tipo     | Obrigatório | Descrição                                                |
+| --------- | -------- | :---------: | -------------------------------------------------------- |
+| `baseUrl` | `string` |     ✅      | URL base do seu servidor (ex: `https://n8n.example.com`) |
+| `auth`    | `string` |     ❌      | Token de autenticação (Bearer)                           |
+
+### Endpoints esperados
+
+O widget faz requests para:
+
+| Modo      | Endpoint                                | Método |
+| --------- | --------------------------------------- | ------ |
+| Normal    | `{baseUrl}/webhook/chat`                | `POST` |
+| Streaming | `{baseUrl}/webhook-test/chat-streaming` | `POST` |
+
+**Request body:**
+
+```json
+{
+  "chatInput": "Mensagem do usuário",
+  "sessionId": "id-único-gerado-automaticamente"
+}
+```
+
+**Response:**
+
+```json
+{
+  "output": "Resposta da IA"
+}
+```
+
+### Streaming
+
+No modo streaming, o widget espera chunks em formato SSE (`data: {...}`) ou texto puro. Suporta o campo `[DONE]` para finalizar.
+
+## Menu do Widget
+
+Clique no ícone `⋮` no header para acessar:
+
+- **Streaming Mode** — Liga/desliga streaming em tempo real
+- **Tema** — Alterna entre Light e Dark
+- **Clear Conversation** — Limpa o histórico local
+- **Close Chat** — Fecha o painel
+
+## Controle Programático
+
+O widget é exposto globalmente como `window.ChatWidget`:
+
+```js
+// Abrir o chat
+window.ChatWidget.open();
+
+// Fechar o chat
+window.ChatWidget.close();
+
+// Destruir o widget (aborta requests pendentes)
+window.ChatWidget.destroy();
+```
+
+## LocalStorage
+
+O widget salva automaticamente:
+
+| Key                        | Conteúdo                                       |
+| -------------------------- | ---------------------------------------------- |
+| `chat_widget_sessionId`    | ID único da sessão (gerado na primeira visita) |
+| `chat_widget_conversation` | Histórico de mensagens (array JSON)            |
+| `chat_widget_settings`     | Preferências: `{ streamingMode, theme }`       |
+
+> Apenas a última mensagem é enviada ao servidor. O histórico completo fica no servidor vinculado ao `sessionId`.
+
+## Desenvolvimento
+
+```bash
+npm install          # instala dependências
+npm run build        # gera dist/chat-widget.js
+npm run dev          # watch mode
+npm run typecheck    # verifica tipos (tsc --noEmit)
+```
+
+### Docker (teste local)
+
+```bash
+# Configure o .env primeiro
+cp .env.example .env
+
+# Build do widget + container
+npm run build
+docker build -t chat-widget-test .
+docker run -d --name chat-widget -p 80:80 chat-widget-test
+
+# Acesse http://localhost
+```
+
+## Estrutura do Projeto
+
+```
+chat-widget/
+├── src/
+│   ├── index.ts      # Entry point — lê config e auto-inicializa
+│   ├── widget.ts     # Classe principal — estado e orquestração
+│   ├── ui.ts         # Renderização com Shadow DOM
+│   ├── api.ts        # Comunicação API (normal + SSE streaming)
+│   ├── storage.ts    # localStorage com tratamento de erros
+│   └── styles.ts     # CSS com temas light/dark
+├── test/
+│   └── index.html    # Página de teste (placeholders substituídos no build)
+├── dist/
+│   └── chat-widget.js  # Bundle minificado (~27KB)
+├── build.js          # Script de build com esbuild + env injection
+├── Dockerfile        # Nginx para teste local
+├── .env              # Variáveis locais (não versionado)
+└── .env.example      # Template de variáveis
+```
+
+## Build System
+
+O `build.js`:
+
+1. Lê o `.env` local
+2. Substitui os placeholders no `test/index.html`
+3. Gera o bundle minificado com esbuild
+
+Isso permite testar localmente com suas credenciais reais sem expô-las no git.
+
+## Licença
+
+MIT
