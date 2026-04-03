@@ -44,28 +44,119 @@ npm run build
   window.ChatWidgetConfig = {
     baseUrl: "https://seu-servidor.com",
     auth: "seu-token", // opcional
+    widgetTitle: "Meu Assistente",
+    widgetSubtitle: "Powered by AI",
+    inputPlaceholder: "Pergunte algo...",
+    welcomeMessage: "Olá! Como posso ajudar?",
+    position: "bottom-left",
+    panelWidth: 400,
+    panelHeight: 600,
+    accentColor: "#10b981",
+    apiTimeoutMs: 60000,
+    autoOpen: true,
+    showStreamingToggle: false,
   };
 </script>
 <script src="chat-widget.js"></script>
+```
+
+**Opção C — Todos os atributos na tag:**
+
+```html
+<script
+  src="chat-widget.js"
+  data-base-url="https://seu-servidor.com"
+  data-auth="seu-token"
+  data-title="Meu Assistente"
+  data-subtitle="Powered by AI"
+  data-placeholder="Pergunte algo..."
+  data-welcome="Olá! Como posso ajudar?"
+  data-position="bottom-left"
+  data-panel-width="400"
+  data-panel-height="600"
+  data-accent-color="#10b981"
+  data-timeout="60000"
+  data-auto-open="true"
+  data-show-streaming="false"
+  data-show-theme="true"
+  data-show-clear="true"
+></script>
 ```
 
 > O widget auto-inicializa quando o DOM está pronto. Sem configuração, exibe um warning no console.
 
 ## Configuração
 
+### Parâmetros obrigatórios
+
 | Parâmetro | Tipo     | Obrigatório | Descrição                                                |
 | --------- | -------- | :---------: | -------------------------------------------------------- |
 | `baseUrl` | `string` |     ✅      | URL base do seu servidor (ex: `https://n8n.example.com`) |
-| `auth`    | `string` |     ❌      | Token de autenticação (Bearer)                           |
+
+### Parâmetros opcionais
+
+#### Texto
+
+| Parâmetro          | data-attribute     | Tipo     | Default                              | Descrição               |
+| ------------------ | ------------------ | -------- | ------------------------------------ | ----------------------- |
+| `widgetTitle`      | `data-title`       | `string` | `"Chat Assistant"`                   | Título no header        |
+| `widgetSubtitle`   | `data-subtitle`    | `string` | `"Always here to help"`              | Subtítulo no header     |
+| `inputPlaceholder` | `data-placeholder` | `string` | `"Type a message..."`                | Placeholder do input    |
+| `welcomeMessage`   | `data-welcome`     | `string` | `"Hello! How can I help you today?"` | Mensagem de boas-vindas |
+
+#### Posição e Dimensões
+
+| Parâmetro     | data-attribute      | Tipo                                | Default          | Descrição              |
+| ------------- | ------------------- | ----------------------------------- | ---------------- | ---------------------- |
+| `position`    | `data-position`     | `"bottom-right"` \| `"bottom-left"` | `"bottom-right"` | Posição do widget      |
+| `panelWidth`  | `data-panel-width`  | `number`                            | `380`            | Largura do painel (px) |
+| `panelHeight` | `data-panel-height` | `number`                            | `560`            | Altura do painel (px)  |
+
+#### Cores
+
+| Parâmetro     | data-attribute      | Tipo     | Default                                  | Descrição                 |
+| ------------- | ------------------- | -------- | ---------------------------------------- | ------------------------- |
+| `accentColor` | `data-accent-color` | `string` | `"#4361ee"` (light) / `"#7c3aed"` (dark) | Cor de destaque do widget |
+
+#### API
+
+| Parâmetro               | data-attribute            | Tipo     | Default                     | Descrição                            |
+| ----------------------- | ------------------------- | -------- | --------------------------- | ------------------------------------ |
+| `auth`                  | `data-auth`               | `string` | —                           | Token de autenticação (Bearer)       |
+| `apiTimeoutMs`          | `data-timeout`            | `number` | `30000`                     | Timeout das requests (ms)            |
+| `normalEndpointPath`    | `data-normal-endpoint`    | `string` | `"/webhook/chat"`           | Path do endpoint normal              |
+| `streamingEndpointPath` | `data-streaming-endpoint` | `string` | `"/webhook/chat-streaming"` | Path do endpoint streaming           |
+| `messageFieldName`      | `data-message-field`      | `string` | `"chatInput"`               | Nome do campo da mensagem no request |
+| `sessionIdFieldName`    | `data-session-field`      | `string` | `"sessionId"`               | Nome do campo da sessão no request   |
+| `responseField`         | `data-response-field`     | `string` | `"output"`                  | Campo da resposta no JSON            |
+
+#### Comportamento
+
+| Parâmetro   | data-attribute    | Tipo      | Default     | Descrição                   |
+| ----------- | ----------------- | --------- | ----------- | --------------------------- |
+| `autoOpen`  | `data-auto-open`  | `boolean` | `false`     | Abre o chat automaticamente |
+| `sessionId` | `data-session-id` | `string`  | auto-gerado | ID de sessão customizado    |
+
+#### Toggles de Features
+
+| Parâmetro             | data-attribute        | Tipo      | Default | Descrição                          |
+| --------------------- | --------------------- | --------- | ------- | ---------------------------------- |
+| `showStreamingToggle` | `data-show-streaming` | `boolean` | `true`  | Mostra toggle de streaming no menu |
+| `showThemeToggle`     | `data-show-theme`     | `boolean` | `true`  | Mostra toggle de tema no menu      |
+| `showClearButton`     | `data-show-clear`     | `boolean` | `true`  | Mostra botão de limpar conversa    |
 
 ### Endpoints esperados
 
-O widget faz requests para:
+Por padrão, o widget faz requests para:
 
 | Modo      | Endpoint                           | Método |
 | --------- | ---------------------------------- | ------ |
 | Normal    | `{baseUrl}/webhook/chat`           | `POST` |
 | Streaming | `{baseUrl}/webhook/chat-streaming` | `POST` |
+
+> Os paths são configuráveis via `normalEndpointPath` e `streamingEndpointPath`.
+
+### Formato da request/response
 
 **Request body:**
 
@@ -76,6 +167,8 @@ O widget faz requests para:
 }
 ```
 
+> Os nomes dos campos são configuráveis via `messageFieldName` e `sessionIdFieldName`.
+
 **Response:**
 
 ```json
@@ -83,6 +176,8 @@ O widget faz requests para:
   "output": "Resposta da IA"
 }
 ```
+
+> O campo da resposta é configurável via `responseField`.
 
 ### Streaming
 
